@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Media</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>Media <span id="demo" class="pill" hidden>demo data</span></h1>
+      <p id="status" role="status">Reading your apps…</p>
+    </div>
+    <button id="setup-open" class="button">Set up apps</button>
+  </header>
+
+  <nav class="segments" aria-label="Page">
+    <button data-page="requests" aria-pressed="true">Requests</button>
+    <button data-page="library" aria-pressed="false">Library &amp; storage</button>
+  </nav>
+
+  <section id="page-requests">
+    <div id="tiles" class="tiles"></div>
+
+    <section class="panel" aria-label="Route of every title">
+      <div class="panel-head">
+        <p class="note">Each cable is the way one kind of title travels. Point at a card to see its details, click it to open the app, or click a title to see its route.</p>
+        <div class="segments" role="group" aria-label="Cable style">
+          <button data-lines="cables" aria-pressed="true">Cables</button>
+          <button data-lines="titles" aria-pressed="false">Every line</button>
+        </div>
+        <button id="motion" class="quiet">Pause motion</button>
+      </div>
+      <div class="flow-scroll"><div id="flow"></div></div>
+    </section>
+
+    <section class="panel" aria-label="Requests">
+      <div class="panel-head list-head">
+        <h2>Requests</h2>
+        <div id="filters" class="segments" role="group" aria-label="Show"></div>
+        <input id="search" type="search" placeholder="Find a title" aria-label="Find a title">
+      </div>
+      <div id="groups"></div>
+    </section>
+  </section>
+
+  <section id="page-library" hidden></section>
+</main>
+
+<dialog id="setup" aria-labelledby="setup-title">
+  <h2 id="setup-title">Set up apps</h2>
+  <p class="note">Add each app's URL and API key to the <code>.env</code> file, then restart. Keys stay on the server.</p>
+  <div id="setup-apps"></div>
+  <form method="dialog"><button class="button">Close</button></form>
+</dialog>
+</body>
+</html>

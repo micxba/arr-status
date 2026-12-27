@@ -1,0 +1,51 @@
+name: Build image
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/micxba/arr-status
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Lint and test
+        run: |
+          pipx install uv
+          uv sync --locked
+          uv run ruff check .
+          uv run pytest
+      - name: Build
+        run: |
+          docker build --pull -t "$IMAGE:$GITHUB_SHA" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" .
+      - name: Smoke test with demo data
+        run: |
+          docker run -d --name smoke -e ARR_STATUS_DEMO=true -p 8787:8787 "$IMAGE:$GITHUB_SHA"
+          curl -fsS --retry 15 --retry-delay 1 --retry-all-errors http://127.0.0.1:8787/healthz ||
+            { docker logs smoke; exit 1; }
+      - name: Publish
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
+          docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:main"
+          docker push "$IMAGE:main"
